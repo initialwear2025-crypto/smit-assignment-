@@ -1,0 +1,269 @@
+"""
+╔══════════════════════════════════════════════════════╗
+║        SMART STORE INVENTORY SYSTEM                  ║
+║   Demonstrates: List · Tuple · Set · Dictionary      ║
+╚══════════════════════════════════════════════════════╝
+"""
+
+# ───────────────────────────────────────────────────────
+#  TUPLE — Fixed store categories (cannot be changed)
+# ───────────────────────────────────────────────────────
+CATEGORIES = ("Electronics", "Clothing", "Food", "Stationery", "Sports")
+
+# ───────────────────────────────────────────────────────
+#  DICTIONARY — Products with price and stock
+# ───────────────────────────────────────────────────────
+products = {
+    "Laptop":      {"category": "Electronics", "price": 85000, "stock": 10},
+    "T-Shirt":     {"category": "Clothing",    "price": 1200,  "stock": 50},
+    "Headphones":  {"category": "Electronics", "price": 4500,  "stock": 25},
+    "Notebook":    {"category": "Stationery",  "price": 150,   "stock": 200},
+    "Football":    {"category": "Sports",      "price": 2000,  "stock": 30},
+    "Rice (1kg)":  {"category": "Food",        "price": 300,   "stock": 100},
+    "USB Cable":   {"category": "Electronics", "price": 500,   "stock": 60},
+    "Pencil Box":  {"category": "Stationery",  "price": 250,   "stock": 80},
+    "Jacket":      {"category": "Clothing",    "price": 5500,  "stock": 15},
+    "Tennis Ball": {"category": "Sports",      "price": 400,   "stock": 45},
+}
+
+# ───────────────────────────────────────────────────────
+#  LIST — Order history (mutable, grows over time)
+# ───────────────────────────────────────────────────────
+order_history = []
+
+# ───────────────────────────────────────────────────────
+#  SET — Unique customers who have placed orders
+# ───────────────────────────────────────────────────────
+unique_customers = set()
+
+
+# ══════════════════════════════════════════════════════
+#  FUNCTION 1 — Display all products
+#  Uses: Dictionary + Loop
+# ══════════════════════════════════════════════════════
+def show_all_products():
+    print("\n  ┌─────────────────────────────────────────────────────────────┐")
+    print("  │                    ALL PRODUCTS                             │")
+    print("  ├──────────────────┬──────────────┬───────────┬──────────────┤")
+    print("  │ Product          │ Category     │ Price(Rs) │ Stock        │")
+    print("  ├──────────────────┼──────────────┼───────────┼──────────────┤")
+
+    for name, info in products.items():          # LOOP through dictionary
+        print(f"  │ {name:<16}  │ {info['category']:<12} │ {info['price']:>9,} │ {info['stock']:>8} units │")
+
+    print("  └──────────────────┴──────────────┴───────────┴──────────────┘")
+
+
+# ══════════════════════════════════════════════════════
+#  FUNCTION 2 — Show products by category
+#  Uses: Tuple (categories) + Dictionary + Loop + List
+# ══════════════════════════════════════════════════════
+def show_by_category():
+    print("\n  Available Categories (fixed — stored as Tuple):")
+    for i, cat in enumerate(CATEGORIES, 1):      # LOOP through tuple
+        print(f"    [{i}] {cat}")
+
+    choice = input("\n  Enter category name: ").strip()
+
+    if choice not in CATEGORIES:
+        print(f"\n  ✘ '{choice}' is not a valid category.")
+        return
+
+    # Filter products into a list
+    found = []
+    for name, info in products.items():          # LOOP through dictionary
+        if info["category"] == choice:
+            found.append(name)                   # LIST — append matching items
+
+    if found:
+        print(f"\n  Products in '{choice}':")
+        for item in found:                       # LOOP through list
+            p = products[item]
+            print(f"    • {item:<18} Rs {p['price']:,}   Stock: {p['stock']}")
+    else:
+        print(f"\n  No products found in '{choice}'.")
+
+
+# ══════════════════════════════════════════════════════
+#  FUNCTION 3 — Place an order
+#  Uses: List (cart) + Dictionary + Set (customers)
+# ══════════════════════════════════════════════════════
+def place_order():
+    customer = input("\n  Enter your name: ").strip()
+    if not customer:
+        print("  ✘ Name cannot be empty.")
+        return
+
+    cart   = []          # LIST to hold ordered items
+    total  = 0
+
+    print(f"\n  Hello {customer}! Type product names to add to cart.")
+    print("  Type 'done' when finished.\n")
+
+    while True:                                  # WHILE LOOP for cart building
+        item = input("  Add item: ").strip()
+
+        if item.lower() == "done":
+            break
+
+        if item not in products:
+            print(f"  ✘ '{item}' not found. Check spelling.")
+            continue
+
+        if products[item]["stock"] == 0:
+            print(f"  ✘ '{item}' is out of stock.")
+            continue
+
+        cart.append(item)                        # LIST — add to cart
+        products[item]["stock"] -= 1             # DICTIONARY — update stock
+        item_price = products[item]["price"]
+        total += item_price
+        print(f"  ✔ Added: {item}  (Rs {item_price:,})  |  Cart total: Rs {total:,}")
+
+    if not cart:
+        print("  Cart is empty. No order placed.")
+        return
+
+    # Save to order history (LIST) and unique customers (SET)
+    order = {"customer": customer, "items": cart, "total": total}
+    order_history.append(order)                  # LIST — add order record
+    unique_customers.add(customer)               # SET — auto-removes duplicates
+
+    print(f"\n  ✔ Order placed for {customer}!")
+    print(f"  Items: {', '.join(cart)}")
+    print(f"  Total: Rs {total:,}")
+
+
+# ══════════════════════════════════════════════════════
+#  FUNCTION 4 — Order History
+#  Uses: List (order_history) + Loop
+# ══════════════════════════════════════════════════════
+def show_order_history():
+    if not order_history:
+        print("\n  No orders placed yet.")
+        return
+
+    print(f"\n  Total Orders: {len(order_history)}")
+    print("  " + "─"*48)
+
+    for i, order in enumerate(order_history, 1):  # LOOP through list
+        print(f"  Order #{i}")
+        print(f"    Customer : {order['customer']}")
+        print(f"    Items    : {', '.join(order['items'])}")
+        print(f"    Total    : Rs {order['total']:,}")
+        print("  " + "─"*48)
+
+
+# ══════════════════════════════════════════════════════
+#  FUNCTION 5 — Inventory Report
+#  Uses: Dictionary + List + Set + Loop
+# ══════════════════════════════════════════════════════
+def inventory_report():
+    total_items   = 0
+    total_value   = 0
+    low_stock     = []       # LIST — items with low stock
+    out_of_stock  = []       # LIST — items with zero stock
+    all_tags      = set()    # SET  — unique categories in stock
+
+    for name, info in products.items():          # LOOP through dictionary
+        total_items += info["stock"]
+        total_value += info["price"] * info["stock"]
+
+        if info["stock"] == 0:
+            out_of_stock.append(name)            # LIST append
+        elif info["stock"] < 20:
+            low_stock.append(name)               # LIST append
+
+        if info["stock"] > 0:
+            all_tags.add(info["category"])       # SET — unique categories
+
+    print("\n  ┌─────────────────────────────────────┐")
+    print("  │         INVENTORY REPORT            │")
+    print("  ├─────────────────────────────────────┤")
+    print(f"  │  Total units in store : {total_items:<11}│")
+    print(f"  │  Total stock value    : Rs {total_value:<9,}│")
+    print(f"  │  Unique customers     : {len(unique_customers):<11}│")
+    print("  └─────────────────────────────────────┘")
+
+    # Categories in stock — from SET
+    print(f"\n  Active Categories (Set — {len(all_tags)} unique):")
+    for cat in all_tags:                         # LOOP through set
+        print(f"    • {cat}")
+
+    # Low stock — from LIST
+    if low_stock:
+        print(f"\n  ⚠  Low Stock Items ({len(low_stock)}):")
+        for item in low_stock:                   # LOOP through list
+            print(f"    • {item}  ({products[item]['stock']} left)")
+
+    # Out of stock — from LIST
+    if out_of_stock:
+        print(f"\n  ✘  Out of Stock ({len(out_of_stock)}):")
+        for item in out_of_stock:                # LOOP through list
+            print(f"    • {item}")
+
+    # Unique customers — from SET
+    if unique_customers:
+        print(f"\n  Customers who ordered (Set — no duplicates):")
+        for cust in unique_customers:            # LOOP through set
+            print(f"    • {cust}")
+
+
+# ══════════════════════════════════════════════════════
+#  FUNCTION 6 — Search product
+#  Uses: Dictionary + Loop + List
+# ══════════════════════════════════════════════════════
+def search_product():
+    keyword = input("\n  Enter product name to search: ").strip().lower()
+    results = []                                 # LIST to collect matches
+
+    for name in products:                        # LOOP through dictionary keys
+        if keyword in name.lower():
+            results.append(name)                 # LIST — store result
+
+    if results:
+        print(f"\n  Found {len(results)} result(s):\n")
+        for name in results:                     # LOOP through list
+            info = products[name]
+            status = "In Stock" if info["stock"] > 0 else "Out of Stock"
+            print(f"  • {name:<18} Rs {info['price']:>7,}   {info['category']:<14} [{status}]")
+    else:
+        print(f"\n  No products matched '{keyword}'.")
+
+
+# ══════════════════════════════════════════════════════
+#  MAIN MENU
+# ══════════════════════════════════════════════════════
+def main():
+    print("""
+  ╔══════════════════════════════════════════════════════╗
+  ║         SMART STORE INVENTORY SYSTEM                 ║
+  ║   Lists · Tuples · Sets · Dictionaries · Loops       ║
+  ╚══════════════════════════════════════════════════════╝""")
+
+    while True:                                  # MAIN LOOP
+        print("""
+  ─────────────────────────────
+   [1]  View All Products
+   [2]  Browse by Category
+   [3]  Place an Order
+   [4]  View Order History
+   [5]  Inventory Report
+   [6]  Search Product
+   [0]  Exit
+  ─────────────────────────────""")
+
+        choice = input("  Option: ").strip()
+
+        if   choice == "1": show_all_products()
+        elif choice == "2": show_by_category()
+        elif choice == "3": place_order()
+        elif choice == "4": show_order_history()
+        elif choice == "5": inventory_report()
+        elif choice == "6": search_product()
+        elif choice == "0": print("\n  Goodbye! 👋\n"); break
+        else: print("  ✘ Invalid option. Enter 0–6.")
+
+
+if __name__ == "__main__":
+    main()
